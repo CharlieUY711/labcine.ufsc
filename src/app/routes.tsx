@@ -1,15 +1,23 @@
 /* =====================================================
-   Charlie Marketplace Builder — Router Config (React Router v7)
+   LabCine.UFSC — Router Config (React Router v7)
    ===================================================== */
 import { createBrowserRouter, Navigate } from 'react-router';
 import MensajePage             from './public/MensajePage';
 import AdminDashboard          from './AdminDashboard';
+import { LandingPageView }      from './components/admin/views/LandingPageView';
+import { UserDashboardPrestamoView } from './components/admin/views/UserDashboardPrestamoView';
 
 export const router = createBrowserRouter([
-  /* ── Raíz — redirige a admin ─────────────────── */
+  /* ── Landing Page ─────────────────────────────── */
   {
     path: '/',
-    element: <Navigate to="/admin" replace />,
+    Component: LandingPageView,
+  },
+
+  /* ── Dashboard de Usuario ─────────────────────── */
+  {
+    path: '/user',
+    Component: UserDashboardPrestamoView,
   },
 
   /* ── Admin ─────────────────────────────────── */

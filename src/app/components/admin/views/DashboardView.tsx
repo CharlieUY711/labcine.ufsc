@@ -1,124 +1,138 @@
+/* =====================================================
+   LabCine.UFSC — Dashboard Principal
+   Sistema de Préstamo de Equipamiento Audiovisual
+   ===================================================== */
 import React, { useState } from 'react';
 import {
   LineChart, Line, BarChart, Bar, XAxis, YAxis,
-  CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell,
+  CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts';
-import { HubCardGrid, HubCardDef } from '../HubView';
 import type { MainSection } from '../../../AdminDashboard';
-import { IdeaQuickModal } from '../IdeaQuickModal';
 import {
-  LayoutDashboard, ShoppingCart, Megaphone, Database,
-  Truck, Wrench, Settings, Lightbulb, TrendingUp,
-  Package, Users, BarChart2, Plug, CheckSquare,
-  DollarSign, Activity, Map,
+  LayoutDashboard, Package, CheckCircle, AlertTriangle,
+  TrendingUp, Users, FolderOpen, Clock, ArrowUp, ArrowDown,
+  Award, Zap, Target,
 } from 'lucide-react';
 
-const ORANGE = '#FF6835';
+const RED_BLOOD = '#8B0000';
 interface Props { onNavigate: (s: MainSection) => void; }
 
-const PIE_COLORS = [ORANGE, '#1F2937', '#6B7280', '#9CA3AF'];
+/* ── Mock Data ─────────────────────────────────────── */
+const EQUIPOS_POR_MES = [
+  { mes: 'Jul', equipos: 45 },
+  { mes: 'Ago', equipos: 52 },
+  { mes: 'Sep', equipos: 48 },
+  { mes: 'Oct', equipos: 61 },
+  { mes: 'Nov', equipos: 55 },
+  { mes: 'Dic', equipos: 67 },
+  { mes: 'Ene', equipos: 72 },
+];
+
+const RANKING_EQUIPOS = [
+  { nombre: 'Cámara Sony FX3', prestamos: 127, eficiencia: 94, promedioDias: 4.2 },
+  { nombre: 'Micrófono Rode NTG5', prestamos: 98, eficiencia: 89, promedioDias: 3.8 },
+  { nombre: 'Trípode Manfrotto', prestamos: 85, eficiencia: 92, promedioDias: 5.1 },
+  { nombre: 'Grabadora Zoom H6', prestamos: 76, eficiencia: 87, promedioDias: 4.5 },
+  { nombre: 'Monitor Atomos Ninja', prestamos: 64, eficiencia: 81, promedioDias: 3.9 },
+];
+
+const RANKING_USUARIOS = [
+  { nombre: 'María González', prestamos: 23, atrasos: 1, puntos: 95 },
+  { nombre: 'Juan Pérez', prestamos: 19, atrasos: 0, puntos: 100 },
+  { nombre: 'Ana Martínez', prestamos: 17, atrasos: 2, puntos: 88 },
+  { nombre: 'Carlos López', prestamos: 15, atrasos: 1, puntos: 92 },
+  { nombre: 'Laura Fernández', prestamos: 14, atrasos: 0, puntos: 98 },
+];
+
+const RANKING_PROYECTOS = [
+  { nombre: 'Documental Institucional', equipos: 145, cardinal: 1 },
+  { nombre: 'Cortometraje Estudiantil', equipos: 98, cardinal: 2 },
+  { nombre: 'Evento de Graduación', equipos: 76, cardinal: 3 },
+  { nombre: 'Serie Web Institucional', equipos: 64, cardinal: 4 },
+  { nombre: 'Taller de Producción', equipos: 52, cardinal: 5 },
+];
+
+const ANALISIS_EQUIPOS = [
+  {
+    equipo: 'Cámara Sony FX3',
+    impacto: 'Reduciríamos los conflictos de disponibilidad en un 35%',
+    mejoras: ['Menos esperas para proyectos prioritarios', 'Mayor flexibilidad en fechas', 'Mejor satisfacción de usuarios'],
+  },
+  {
+    equipo: 'Micrófono Rode NTG5',
+    impacto: 'Aumentaríamos la capacidad simultánea en un 28%',
+    mejoras: ['Más proyectos en paralelo', 'Menos rechazos por falta de stock', 'Mayor rotación'],
+  },
+  {
+    equipo: 'Trípode Manfrotto',
+    impacto: 'Mejoraríamos la eficiencia operativa en un 22%',
+    mejoras: ['Menos tiempo de espera', 'Mejor aprovechamiento de recursos', ' Mayor disponibilidad'],
+  },
+];
 
 export function DashboardView({ onNavigate }: Props) {
-  const [timeRange, setTimeRange] = useState('7d');
-  const [showIdeaModal, setShowIdeaModal] = useState(false);
-  const nav = (s: MainSection) => () => onNavigate(s);
+  const [timeRange, setTimeRange] = useState('6m');
 
-  /* ── KPIs ── */
+  // KPIs principales
   const kpis = [
-    { label: 'Ventas del Día',     value: '$48,532', change: '+12.5%', up: true,  icon: '💰' },
-    { label: 'Pedidos Activos',    value: '127',     change: '+8.2%',  up: true,  icon: '📦' },
-    { label: 'Clientes Nuevos',    value: '34',      change: '-3.1%',  up: false, icon: '👥' },
-    { label: 'Tasa de Conversión', value: '3.24%',   change: '+0.8%',  up: true,  icon: '🎯' },
+    {
+      label: 'Equipos Prestados',
+      value: '47',
+      icon: Package,
+      color: RED_BLOOD,
+      bg: '#8B000015',
+      change: '+3 desde ayer',
+      up: true,
+    },
+    {
+      label: 'Equipos Disponibles',
+      value: '128',
+      icon: CheckCircle,
+      color: '#00B87A',
+      bg: '#00B87A15',
+      change: '68% del inventario',
+      up: null,
+    },
+    {
+      label: 'Ingresan Hoy',
+      value: '12',
+      icon: ArrowDown,
+      color: '#3B82F6',
+      bg: '#3B82F615',
+      change: 'Turno 14:00-18:00',
+      up: null,
+    },
+    {
+      label: 'Salen Hoy',
+      value: '8',
+      icon: ArrowUp,
+      color: '#F59E0B',
+      bg: '#F59E0B15',
+      change: 'Turno 08:00-13:00',
+      up: null,
+    },
+    {
+      label: 'Préstamos Atrasados',
+      value: '3',
+      icon: AlertTriangle,
+      color: '#E53E3E',
+      bg: '#E53E3E15',
+      change: 'Requieren atención',
+      up: false,
+    },
   ];
 
-  const salesData = [
-    { mes: 'Ene', ventas: 45000, pedidos: 234 },
-    { mes: 'Feb', ventas: 52000, pedidos: 267 },
-    { mes: 'Mar', ventas: 48000, pedidos: 251 },
-    { mes: 'Abr', ventas: 61000, pedidos: 312 },
-    { mes: 'May', ventas: 55000, pedidos: 289 },
-    { mes: 'Jun', ventas: 67000, pedidos: 334 },
-    { mes: 'Jul', ventas: 72000, pedidos: 378 },
-  ];
-
-  const topProducts = [
-    { name: 'Producto A', sales: 4500, pct: 35 },
-    { name: 'Producto B', sales: 3200, pct: 25 },
-    { name: 'Producto C', sales: 2800, pct: 22 },
-    { name: 'Producto D', sales: 1500, pct: 12 },
-    { name: 'Otros',      sales: 800,  pct: 6  },
-  ];
-
-  const categoryData = [
-    { name: 'Electrónica', value: 4200 },
-    { name: 'Ropa',        value: 3100 },
-    { name: 'Hogar',       value: 2400 },
-    { name: 'Deportes',    value: 1800 },
-  ];
-
-  const activity = [
-    { icon: '📦', text: 'Nuevo pedido #8834 — Juan Pérez',   time: 'Hace 2 min'  },
-    { icon: '💳', text: 'Pago recibido $2,340',              time: 'Hace 5 min'  },
-    { icon: '👤', text: 'Nuevo cliente registrado',          time: 'Hace 12 min' },
-    { icon: '⚠️', text: 'Alerta: Stock bajo en Producto X', time: 'Hace 18 min' },
-    { icon: '🚚', text: 'Pedido #8833 enviado',              time: 'Hace 25 min' },
-  ];
-
-  /* ── Cards de módulos principales ── */
-  const moduleCards: HubCardDef[] = [
-    {
-      id: 'ecommerce', icon: ShoppingCart, onClick: nav('ecommerce'),
-      gradient: 'linear-gradient(135deg, #FF6835 0%, #e04e20 100%)', color: '#FF6835',
-      badge: 'Comercial', label: 'eCommerce',
-      description: 'Pedidos, pagos, catálogo, clientes, envíos y storefront multi-país.',
-      stats: [{ icon: ShoppingCart, value: '127', label: 'Pedidos activos' }, { icon: DollarSign, value: '$48k', label: 'Ventas hoy' }, { icon: TrendingUp, value: '+12%', label: 'Crecimiento' }],
-    },
-    {
-      id: 'marketing', icon: Megaphone, onClick: nav('marketing'),
-      gradient: 'linear-gradient(135deg, #E1306C 0%, #833AB4 100%)', color: '#E1306C',
-      badge: 'Marketing', label: 'Marketing',
-      description: 'Campañas, email, RRSS, rueda de sorteos y programa de fidelización.',
-      stats: [{ icon: Users, value: '—', label: 'Suscriptores' }, { icon: TrendingUp, value: '—', label: 'CTR' }, { icon: Megaphone, value: '—', label: 'Campañas' }],
-    },
-    {
-      id: 'gestion', icon: Database, onClick: nav('gestion'),
-      gradient: 'linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)', color: '#3B82F6',
-      badge: 'ERP · CRM', label: 'Gestión',
-      description: 'ERP completo: inventario, facturación, compras, RRHH, CRM y proyectos.',
-      stats: [{ icon: Package, value: '—', label: 'Productos' }, { icon: Users, value: '—', label: 'Clientes' }, { icon: BarChart2, value: '—', label: 'Facturas' }],
-    },
-    {
-      id: 'logistica', icon: Truck, onClick: nav('logistica'),
-      gradient: 'linear-gradient(135deg, #10B981 0%, #059669 100%)', color: '#10B981',
-      badge: 'Logística', label: 'Logística',
-      description: 'Envíos, rutas, transportistas, fulfillment, producción y abastecimiento.',
-      stats: [{ icon: Truck, value: '—', label: 'Envíos activos' }, { icon: Map, value: '—', label: 'Rutas' }, { icon: Package, value: '—', label: 'OA pendientes' }],
-    },
-    {
-      id: 'herramientas', icon: Wrench, onClick: nav('herramientas'),
-      gradient: 'linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%)', color: '#8B5CF6',
-      badge: 'Herramientas', label: 'Suite de Herramientas',
-      description: '6 workspaces + 3 herramientas rápidas. Editor, OCR, QR, docs y más.',
-      stats: [{ icon: Activity, value: '6', label: 'Workspaces' }, { icon: Wrench, value: '3', label: 'Herramientas' }, { icon: CheckSquare, value: '100%', label: 'Browser' }],
-    },
-    {
-      id: 'integraciones', icon: Plug, onClick: nav('integraciones'),
-      gradient: 'linear-gradient(135deg, #14B8A6 0%, #0F766E 100%)', color: '#14B8A6',
-      badge: 'Integraciones', label: 'Integraciones',
-      description: 'Pagos, logística, tiendas, RRSS, servicios y repositorio de APIs.',
-      stats: [{ icon: Plug, value: '6', label: 'Módulos' }, { icon: CheckSquare, value: '1', label: 'Conectadas' }, { icon: Settings, value: '65', label: 'Disponibles' }],
-    },
-  ];
+  // Promedio de días prestado por equipo
+  const promedioDiasPorEquipo = 4.3;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', backgroundColor: '#F8F9FA' }}>
-
-      {/* ── Header blanco ── */}
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', backgroundColor: '#F7F7FC' }}>
+      {/* ── Header ── */}
       <div style={{ padding: '22px 32px 18px', backgroundColor: '#fff', borderBottom: '1px solid #E9ECEF', flexShrink: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div style={{
             width: '40px', height: '40px', borderRadius: '10px',
-            background: `linear-gradient(135deg, ${ORANGE} 0%, #ff8c42 100%)`,
+            background: `linear-gradient(135deg, ${RED_BLOOD} 0%, #A52A2A 100%)`,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
             <LayoutDashboard size={20} color="#fff" strokeWidth={2.5} />
@@ -126,172 +140,346 @@ export function DashboardView({ onNavigate }: Props) {
           <div style={{ flex: 1 }}>
             <h1 style={{ margin: 0, fontSize: '1.4rem', fontWeight: '800', color: '#1A1A2E' }}>Dashboard</h1>
             <p style={{ margin: 0, fontSize: '0.82rem', color: '#6C757D' }}>
-              Charlie Marketplace Builder v1.5 · Sistema de Gestión Enterprise
+              LabCine.UFSC · Sistema de Préstamo Audiovisual
             </p>
           </div>
-          {/* Botón Ideas */}
-          <button
-            onClick={() => setShowIdeaModal(true)}
-            title="Nueva Idea"
-            style={{
-              width: 38, height: 38, borderRadius: '50%',
-              border: `2px solid ${ORANGE}40`,
-              backgroundColor: showIdeaModal ? `${ORANGE}15` : `${ORANGE}08`,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              cursor: 'pointer', transition: 'all 0.15s', flexShrink: 0,
-            }}
-            onMouseEnter={e => (e.currentTarget.style.backgroundColor = `${ORANGE}20`)}
-            onMouseLeave={e => (e.currentTarget.style.backgroundColor = showIdeaModal ? `${ORANGE}15` : `${ORANGE}08`)}
-          >
-            <Lightbulb size={17} color={ORANGE} strokeWidth={2.2} />
-          </button>
         </div>
       </div>
 
-      {showIdeaModal && (
-        <IdeaQuickModal
-          onClose={() => setShowIdeaModal(false)}
-          onOpenBoard={() => { setShowIdeaModal(false); onNavigate('ideas-board'); }}
-        />
-      )}
-
       {/* ── Contenido scrollable ── */}
       <div style={{ flex: 1, overflowY: 'auto', padding: '24px 32px' }}>
-
-        {/* KPIs */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginBottom: '24px' }}>
-          {kpis.map((k, i) => (
-            <div key={i} style={{ backgroundColor: '#fff', borderRadius: '14px', border: '1px solid #E5E7EB', padding: '20px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
-                <span style={{ fontSize: '1.75rem' }}>{k.icon}</span>
-                <span style={{
-                  fontSize: '0.78rem', fontWeight: '700',
-                  color: k.up ? '#10B981' : '#EF4444',
-                  backgroundColor: k.up ? '#D1FAE5' : '#FEE2E2',
-                  padding: '3px 9px', borderRadius: '6px',
-                }}>{k.change}</span>
+        {/* ── KPIs Principales ── */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '16px', marginBottom: '24px' }}>
+          {kpis.map((kpi, i) => {
+            const Icon = kpi.icon;
+            return (
+              <div
+                key={i}
+                style={{
+                  backgroundColor: '#fff',
+                  borderRadius: '14px',
+                  border: '1px solid #E5E7EB',
+                  padding: '20px',
+                  transition: 'all 0.2s',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.08)';
+                  e.currentTarget.style.transform = 'translateY(-2px)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.boxShadow = 'none';
+                  e.currentTarget.style.transform = 'translateY(0)';
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '12px' }}>
+                  <div style={{
+                    width: '40px',
+                    height: '40px',
+                    borderRadius: '10px',
+                    backgroundColor: kpi.bg,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}>
+                    <Icon size={20} color={kpi.color} />
+                  </div>
+                  {kpi.up !== null && (
+                    <span style={{
+                      fontSize: '0.7rem',
+                      fontWeight: '600',
+                      color: kpi.up ? '#10B981' : '#EF4444',
+                      backgroundColor: kpi.up ? '#D1FAE5' : '#FEE2E2',
+                      padding: '3px 8px',
+                      borderRadius: '6px',
+                    }}>
+                      {kpi.up ? '↑' : '↓'}
+                    </span>
+                  )}
+                </div>
+                <p style={{ color: '#6B7280', fontSize: '0.78rem', margin: '0 0 4px', fontWeight: 500 }}>{kpi.label}</p>
+                <p style={{ color: '#111827', fontSize: '1.75rem', fontWeight: '800', margin: '0 0 4px', lineHeight: 1 }}>{kpi.value}</p>
+                <p style={{ color: '#9CA3AF', fontSize: '0.7rem', margin: 0 }}>{kpi.change}</p>
               </div>
-              <p style={{ color: '#6B7280', fontSize: '0.78rem', margin: '0 0 4px' }}>{k.label}</p>
-              <p style={{ color: '#111827', fontSize: '1.75rem', fontWeight: '800', margin: 0, lineHeight: 1 }}>{k.value}</p>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
-        {/* Charts */}
+        {/* ── Gráfica: Equipos Prestados por Mes ── */}
+        <div style={{ backgroundColor: '#fff', borderRadius: '14px', border: '1px solid #E5E7EB', padding: '24px', marginBottom: '24px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+            <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '700', color: '#111827' }}>
+              Equipos Prestados por Mes
+            </h3>
+            <select
+              value={timeRange}
+              onChange={(e) => setTimeRange(e.target.value)}
+              style={{
+                padding: '6px 10px',
+                borderRadius: '8px',
+                border: '1px solid #E5E7EB',
+                fontSize: '0.78rem',
+                outline: 'none',
+                cursor: 'pointer',
+              }}
+            >
+              <option value="3m">3 meses</option>
+              <option value="6m">6 meses</option>
+              <option value="12m">12 meses</option>
+            </select>
+          </div>
+          <ResponsiveContainer width="100%" height={280}>
+            <BarChart data={EQUIPOS_POR_MES}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" />
+              <XAxis dataKey="mes" stroke="#9CA3AF" style={{ fontSize: '0.72rem' }} />
+              <YAxis stroke="#9CA3AF" style={{ fontSize: '0.72rem' }} />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: '#fff',
+                  border: '1px solid #E5E7EB',
+                  borderRadius: '8px',
+                  fontSize: '0.78rem',
+                }}
+              />
+              <Bar dataKey="equipos" fill={RED_BLOOD} radius={[6, 6, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* ── Rankings y Análisis ── */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '24px' }}>
-          {/* Line chart */}
+          {/* Ranking de Equipos Más Prestados */}
           <div style={{ backgroundColor: '#fff', borderRadius: '14px', border: '1px solid #E5E7EB', padding: '24px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '700', color: '#111827' }}>Ventas Mensuales</h3>
-              <select value={timeRange} onChange={e => setTimeRange(e.target.value)}
-                style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid #E5E7EB', fontSize: '0.78rem', outline: 'none' }}>
-                <option value="7d">7 días</option>
-                <option value="30d">30 días</option>
-                <option value="90d">90 días</option>
-              </select>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
+              <Award size={18} color={RED_BLOOD} />
+              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '700', color: '#111827' }}>
+                Ranking de Equipos Más Prestados
+              </h3>
             </div>
-            <ResponsiveContainer width="100%" height={230}>
-              <LineChart data={salesData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" />
-                <XAxis dataKey="mes" stroke="#9CA3AF" style={{ fontSize: '0.72rem' }} />
-                <YAxis stroke="#9CA3AF" style={{ fontSize: '0.72rem' }} />
-                <Tooltip contentStyle={{ backgroundColor: '#fff', border: '1px solid #E5E7EB', borderRadius: '8px', fontSize: '0.78rem' }} />
-                <Line type="monotone" dataKey="ventas" stroke={ORANGE} strokeWidth={3} dot={{ fill: ORANGE, r: 4 }} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-
-          {/* Bar chart */}
-          <div style={{ backgroundColor: '#fff', borderRadius: '14px', border: '1px solid #E5E7EB', padding: '24px' }}>
-            <h3 style={{ margin: '0 0 16px', fontSize: '1rem', fontWeight: '700', color: '#111827' }}>Pedidos por Mes</h3>
-            <ResponsiveContainer width="100%" height={230}>
-              <BarChart data={salesData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" />
-                <XAxis dataKey="mes" stroke="#9CA3AF" style={{ fontSize: '0.72rem' }} />
-                <YAxis stroke="#9CA3AF" style={{ fontSize: '0.72rem' }} />
-                <Tooltip contentStyle={{ backgroundColor: '#fff', border: '1px solid #E5E7EB', borderRadius: '8px', fontSize: '0.78rem' }} />
-                <Bar dataKey="pedidos" fill={ORANGE} radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* Bottom analytics row */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '16px', marginBottom: '32px' }}>
-          {/* Top products */}
-          <div style={{ backgroundColor: '#fff', borderRadius: '14px', border: '1px solid #E5E7EB', padding: '24px' }}>
-            <h3 style={{ margin: '0 0 16px', fontSize: '1rem', fontWeight: '700', color: '#111827' }}>Productos Top</h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              {topProducts.map((p, i) => (
-                <div key={i}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '5px' }}>
-                    <span style={{ fontSize: '0.8rem', color: '#374151', fontWeight: '600' }}>{p.name}</span>
-                    <span style={{ fontSize: '0.78rem', color: '#6B7280' }}>${p.sales.toLocaleString()}</span>
-                  </div>
-                  <div style={{ height: '6px', backgroundColor: '#F3F4F6', borderRadius: '3px', overflow: 'hidden' }}>
-                    <div style={{ width: `${p.pct}%`, height: '100%', backgroundColor: ORANGE, borderRadius: '3px' }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Pie */}
-          <div style={{ backgroundColor: '#fff', borderRadius: '14px', border: '1px solid #E5E7EB', padding: '24px' }}>
-            <h3 style={{ margin: '0 0 8px', fontSize: '1rem', fontWeight: '700', color: '#111827' }}>Por Categoría</h3>
-            <ResponsiveContainer width="100%" height={150}>
-              <PieChart>
-                <Pie data={categoryData} cx="50%" cy="50%" innerRadius={38} outerRadius={62} paddingAngle={5} dataKey="value">
-                  {categoryData.map((_, idx) => <Cell key={idx} fill={PIE_COLORS[idx % PIE_COLORS.length]} />)}
-                </Pie>
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '6px' }}>
-              {categoryData.map((c, i) => (
-                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <div style={{ width: '10px', height: '10px', borderRadius: '3px', backgroundColor: PIE_COLORS[i % PIE_COLORS.length] }} />
-                    <span style={{ fontSize: '0.75rem', color: '#6B7280' }}>{c.name}</span>
-                  </div>
-                  <span style={{ fontSize: '0.75rem', color: '#111827', fontWeight: '700' }}>${c.value.toLocaleString()}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Activity */}
-          <div style={{ backgroundColor: '#fff', borderRadius: '14px', border: '1px solid #E5E7EB', padding: '24px' }}>
-            <h3 style={{ margin: '0 0 16px', fontSize: '1rem', fontWeight: '700', color: '#111827' }}>Actividad Reciente</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              {activity.map((a, i) => (
-                <div key={i} style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
-                  <span style={{ fontSize: '1.05rem', flexShrink: 0 }}>{a.icon}</span>
-                  <div>
-                    <p style={{ margin: '0 0 2px', fontSize: '0.78rem', color: '#374151' }}>{a.text}</p>
-                    <p style={{ margin: 0, fontSize: '0.68rem', color: '#9CA3AF' }}>{a.time}</p>
+              {RANKING_EQUIPOS.map((eq, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    padding: '12px',
+                    backgroundColor: idx === 0 ? '#8B000010' : '#F7F7FC',
+                    borderRadius: '8px',
+                    border: idx === 0 ? `2px solid ${RED_BLOOD}` : '1px solid #E0E0EE',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      {idx === 0 && <Award size={14} color={RED_BLOOD} />}
+                      <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#111118' }}>
+                        {idx + 1}. {eq.nombre}
+                      </span>
+                    </div>
+                    <span style={{ fontSize: '0.75rem', color: '#6B7280' }}>{eq.prestamos} préstamos</span>
+                  </div>
+                  <div style={{ display: 'flex', gap: '16px', fontSize: '0.7rem', color: '#6B7280' }}>
+                    <span>Eficiencia: <strong style={{ color: '#00B87A' }}>{eq.eficiencia}%</strong></span>
+                    <span>Promedio: <strong>{eq.promedioDias} días</strong></span>
                   </div>
                 </div>
               ))}
             </div>
-            <button style={{ marginTop: '14px', width: '100%', padding: '8px', backgroundColor: 'transparent', border: '1px solid #E5E7EB', borderRadius: '8px', color: '#6B7280', fontSize: '0.78rem', cursor: 'pointer' }}>
-              Ver todas las actividades
-            </button>
+          </div>
+
+          {/* Ranking de Usuarios */}
+          <div style={{ backgroundColor: '#fff', borderRadius: '14px', border: '1px solid #E5E7EB', padding: '24px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
+              <Users size={18} color={RED_BLOOD} />
+              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '700', color: '#111827' }}>
+                Ranking de Usuarios
+              </h3>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {RANKING_USUARIOS.map((user, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    padding: '12px',
+                    backgroundColor: idx === 0 ? '#8B000010' : '#F7F7FC',
+                    borderRadius: '8px',
+                    border: idx === 0 ? `2px solid ${RED_BLOOD}` : '1px solid #E0E0EE',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      {idx === 0 && <Award size={14} color={RED_BLOOD} />}
+                      <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#111118' }}>
+                        {idx + 1}. {user.nombre}
+                      </span>
+                    </div>
+                    <span style={{ fontSize: '0.75rem', color: '#6B7280' }}>{user.prestamos} préstamos</span>
+                  </div>
+                  <div style={{ display: 'flex', gap: '16px', fontSize: '0.7rem', color: '#6B7280' }}>
+                    <span>Puntos: <strong style={{ color: user.puntos >= 95 ? '#00B87A' : '#F59E0B' }}>{user.puntos}</strong></span>
+                    <span>Atrasos: <strong style={{ color: user.atrasos === 0 ? '#00B87A' : '#E53E3E' }}>{user.atrasos}</strong></span>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* ── Módulos principales ── */}
-        <div style={{ marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <p style={{ margin: 0, fontSize: '0.75rem', fontWeight: '800', color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-            Acceso rápido a módulos
-          </p>
-          <div style={{ flex: 1, height: 1, backgroundColor: '#E9ECEF' }} />
-          <span style={{ fontSize: '0.75rem', color: '#9CA3AF' }}>6 módulos</span>
+        {/* ── Ranking de Proyectos y Análisis de Equipos ── */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '24px' }}>
+          {/* Ranking de Proyectos */}
+          <div style={{ backgroundColor: '#fff', borderRadius: '14px', border: '1px solid #E5E7EB', padding: '24px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
+              <FolderOpen size={18} color={RED_BLOOD} />
+              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '700', color: '#111827' }}>
+                Proyectos que Han Insumido Más Equipamiento
+              </h3>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {RANKING_PROYECTOS.map((proj, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    padding: '12px',
+                    backgroundColor: proj.cardinal === 1 ? '#8B000010' : '#F7F7FC',
+                    borderRadius: '8px',
+                    border: proj.cardinal === 1 ? `2px solid ${RED_BLOOD}` : '1px solid #E0E0EE',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span style={{
+                        padding: '2px 6px',
+                        backgroundColor: proj.cardinal === 1 ? RED_BLOOD : '#00E6FF',
+                        color: 'white',
+                        borderRadius: '4px',
+                        fontSize: '0.7rem',
+                        fontWeight: 700,
+                      }}>
+                        #{proj.cardinal}
+                      </span>
+                      <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#111118' }}>
+                        {proj.nombre}
+                      </span>
+                    </div>
+                  </div>
+                  <div style={{ fontSize: '0.7rem', color: '#6B7280' }}>
+                    <strong>{proj.equipos} equipos</strong> utilizados en total
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Análisis: Si tuviésemos 3 más de estos equipos */}
+          <div style={{ backgroundColor: '#fff', borderRadius: '14px', border: '1px solid #E5E7EB', padding: '24px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
+              <Zap size={18} color={RED_BLOOD} />
+              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '700', color: '#111827' }}>
+                Análisis de Impacto: +3 Equipos
+              </h3>
+            </div>
+            <p style={{ fontSize: '0.75rem', color: '#6B7280', margin: '0 0 16px', lineHeight: 1.5 }}>
+              Si tuviésemos 3 unidades adicionales de estos equipos, mejoraríamos en:
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              {ANALISIS_EQUIPOS.map((analisis, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    padding: '14px',
+                    backgroundColor: '#F7F7FC',
+                    borderRadius: '8px',
+                    border: '1px solid #E0E0EE',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                    <Target size={14} color={RED_BLOOD} />
+                    <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#111118' }}>
+                      {analisis.equipo}
+                    </span>
+                  </div>
+                  <p style={{ fontSize: '0.75rem', color: '#3A3A52', margin: '0 0 8px', lineHeight: 1.5 }}>
+                    <strong style={{ color: RED_BLOOD }}>{analisis.impacto}</strong>
+                  </p>
+                  <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.7rem', color: '#6B7280', lineHeight: 1.6 }}>
+                    {analisis.mejoras.map((mejora, i) => (
+                      <li key={i}>{mejora}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
-        <p style={{ fontSize: '0.85rem', color: '#6C757D', margin: '6px 0 20px' }}>
-          Navegá directamente a cualquier sección del sistema
-        </p>
-        <HubCardGrid cards={moduleCards} />
+
+        {/* ── Métricas Adicionales ── */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+          {/* Promedio de Días Prestado por Equipo */}
+          <div style={{ backgroundColor: '#fff', borderRadius: '14px', border: '1px solid #E5E7EB', padding: '24px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
+              <Clock size={18} color={RED_BLOOD} />
+              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '700', color: '#111827' }}>
+                Promedio de Días Prestado por Equipo
+              </h3>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
+              <span style={{ fontSize: '3rem', fontWeight: 800, color: RED_BLOOD, lineHeight: 1 }}>
+                {promedioDiasPorEquipo}
+              </span>
+              <span style={{ fontSize: '1.2rem', color: '#6B7280', fontWeight: 500 }}>días</span>
+            </div>
+            <p style={{ fontSize: '0.75rem', color: '#6B7280', margin: '12px 0 0', lineHeight: 1.5 }}>
+              Tiempo promedio que permanece un equipo en préstamo antes de ser devuelto.
+            </p>
+          </div>
+
+          {/* Mejores en Eficiencia */}
+          <div style={{ backgroundColor: '#fff', borderRadius: '14px', border: '1px solid #E5E7EB', padding: '24px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
+              <TrendingUp size={18} color={RED_BLOOD} />
+              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '700', color: '#111827' }}>
+                Mejores en Eficiencia
+              </h3>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {RANKING_EQUIPOS
+                .sort((a, b) => b.eficiencia - a.eficiencia)
+                .slice(0, 3)
+                .map((eq, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      padding: '10px',
+                      backgroundColor: '#F7F7FC',
+                      borderRadius: '8px',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <span style={{ fontSize: '0.8rem', fontWeight: 500, color: '#111118' }}>{eq.nombre}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <div style={{
+                        width: '60px',
+                        height: '6px',
+                        backgroundColor: '#E0E0EE',
+                        borderRadius: '3px',
+                        overflow: 'hidden',
+                      }}>
+                        <div style={{
+                          width: `${eq.eficiencia}%`,
+                          height: '100%',
+                          backgroundColor: eq.eficiencia >= 90 ? '#00B87A' : eq.eficiencia >= 85 ? '#F59E0B' : '#E53E3E',
+                          borderRadius: '3px',
+                        }} />
+                      </div>
+                      <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#111118', minWidth: '35px' }}>
+                        {eq.eficiencia}%
+                      </span>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </div>
+        </div>
 
       </div>
     </div>

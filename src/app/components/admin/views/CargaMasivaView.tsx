@@ -13,7 +13,7 @@ import { projectId, publicAnonKey } from '/utils/supabase/info';
 
 interface Props { onNavigate: (s: MainSection) => void; }
 
-const ORANGE = '#FF6835';
+const RED_BLOOD = '#8B0000';
 const API = `https://${projectId}.supabase.co/functions/v1/make-server-75638143/carga-masiva`;
 const HEADERS = { Authorization: `Bearer ${publicAnonKey}` };
 
@@ -54,7 +54,7 @@ export function CargaMasivaView({ onNavigate }: Props) {
   const [remotes, setRemotes]     = useState<RemoteFile[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [loadingRemotes, setLoadingRemotes] = useState(false);
-  const [tab, setTab]             = useState<'upload' | 'files'>('upload');
+  const [tab, setTab]             = useState<'upload' | 'files' | 'equipos' | 'imagenes'>('upload');
   const inputRef                  = useRef<HTMLInputElement>(null);
 
   const addFiles = (files: FileList | null) => {
@@ -135,19 +135,19 @@ export function CargaMasivaView({ onNavigate }: Props) {
         borderBottom: '1px solid #E5E7EB',
         display: 'flex', alignItems: 'center', padding: '0 28px', gap: '14px',
       }}>
-        <Upload size={20} color={ORANGE} />
+        <Upload size={20} color={RED_BLOOD} />
         <h1 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '700', color: '#111' }}>
           Carga Masiva de Archivos
         </h1>
         <div style={{ flex: 1 }} />
-        {(['upload', 'files'] as const).map(t => (
-          <button key={t} onClick={() => { if (t === 'files') loadRemotes(); else setTab('upload'); }} style={{
+        {(['upload', 'files', 'equipos', 'imagenes'] as const).map(t => (
+          <button key={t} onClick={() => { if (t === 'files') loadRemotes(); else setTab(t); }} style={{
             padding: '6px 16px', borderRadius: '8px', border: 'none', cursor: 'pointer',
             fontSize: '0.82rem', fontWeight: '600',
-            backgroundColor: tab === t ? ORANGE : 'transparent',
+            backgroundColor: tab === t ? RED_BLOOD : 'transparent',
             color: tab === t ? '#fff' : '#6B7280',
           }}>
-            {t === 'upload' ? '⬆ Subir archivos' : '📁 Mis archivos'}
+            {t === 'upload' ? '⬆ Archivos' : t === 'files' ? '📁 Mis archivos' : t === 'equipos' ? '🎥 Equipos' : '🖼️ Imágenes'}
           </button>
         ))}
       </div>
@@ -163,9 +163,9 @@ export function CargaMasivaView({ onNavigate }: Props) {
             onDrop={onDrop}
             onClick={() => inputRef.current?.click()}
             style={{
-              border: `2px dashed ${isDragging ? ORANGE : '#D1D5DB'}`,
+              border: `2px dashed ${isDragging ? RED_BLOOD : '#D1D5DB'}`,
               borderRadius: '16px',
-              backgroundColor: isDragging ? `${ORANGE}08` : '#fff',
+              backgroundColor: isDragging ? `${RED_BLOOD}08` : '#fff',
               padding: '48px 24px',
               textAlign: 'center',
               cursor: 'pointer',
@@ -175,19 +175,21 @@ export function CargaMasivaView({ onNavigate }: Props) {
           >
             <div style={{
               width: '56px', height: '56px', borderRadius: '14px',
-              backgroundColor: isDragging ? `${ORANGE}20` : '#F3F4F6',
+              backgroundColor: isDragging ? `${RED_BLOOD}20` : '#F3F4F6',
               display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
               marginBottom: '16px',
             }}>
-              <Upload size={24} color={isDragging ? ORANGE : '#9CA3AF'} />
+              <Upload size={24} color={isDragging ? RED_BLOOD : '#9CA3AF'} />
             </div>
             <p style={{ margin: '0 0 6px', fontSize: '1rem', fontWeight: '700', color: '#111' }}>
               {isDragging ? 'Soltá los archivos aquí' : 'Arrastrá archivos o hacé clic para seleccionar'}
             </p>
             <p style={{ margin: 0, fontSize: '0.8rem', color: '#9CA3AF' }}>
-              Imágenes, PDF, CSV, XLSX, DOCX · Sin límite de cantidad
+              {tab === 'equipos' ? 'CSV, XLSX con datos de equipos · Formato: nombre, modelo, fabricante, categoria' :
+               tab === 'imagenes' ? 'JPG, PNG, WebP · Imágenes de equipos para asociar' :
+               'Imágenes, PDF, CSV, XLSX, DOCX · Sin límite de cantidad'}
             </p>
-            <input ref={inputRef} type="file" multiple hidden onChange={e => addFiles(e.target.files)} />
+            <input ref={inputRef} type="file" multiple={tab !== 'equipos'} accept={tab === 'imagenes' ? 'image/*' : tab === 'equipos' ? '.csv,.xlsx,.xls' : undefined} hidden onChange={e => addFiles(e.target.files)} />
           </div>
 
           {/* Stats bar */}
@@ -213,7 +215,7 @@ export function CargaMasivaView({ onNavigate }: Props) {
               {pendingCount > 0 && (
                 <button onClick={uploadAll} style={{
                   padding: '7px 18px', borderRadius: '8px', border: 'none', cursor: 'pointer',
-                  backgroundColor: ORANGE, color: '#fff',
+                  backgroundColor: RED_BLOOD, color: '#fff',
                   fontSize: '0.82rem', fontWeight: '700',
                   display: 'flex', alignItems: 'center', gap: '6px',
                 }}>
@@ -232,7 +234,7 @@ export function CargaMasivaView({ onNavigate }: Props) {
                   border: `1.5px solid ${
                     item.status === 'done'     ? '#86EFAC' :
                     item.status === 'error'    ? '#FCA5A5' :
-                    item.status === 'uploading'? `${ORANGE}50` : '#E5E7EB'
+                    item.status === 'uploading'? `${RED_BLOOD}50` : '#E5E7EB'
                   }`,
                   display: 'flex', alignItems: 'center', gap: '12px',
                 }}>
@@ -246,7 +248,7 @@ export function CargaMasivaView({ onNavigate }: Props) {
                     </p>
                     {item.status === 'uploading' && (
                       <div style={{ marginTop: '6px', height: '4px', backgroundColor: '#E5E7EB', borderRadius: '2px' }}>
-                        <div style={{ height: '100%', width: '60%', backgroundColor: ORANGE, borderRadius: '2px', transition: 'width 0.3s' }} />
+                        <div style={{ height: '100%', width: '60%', backgroundColor: RED_BLOOD, borderRadius: '2px', transition: 'width 0.3s' }} />
                       </div>
                     )}
                     {item.status === 'error' && (
@@ -257,11 +259,11 @@ export function CargaMasivaView({ onNavigate }: Props) {
                   {/* Status icon */}
                   {item.status === 'done'     && <CheckCircle size={18} color="#22C55E" />}
                   {item.status === 'error'    && <AlertCircle size={18} color="#EF4444" />}
-                  {item.status === 'uploading'&& <RefreshCw size={16} color={ORANGE} style={{ animation: 'spin 1s linear infinite' }} />}
+                  {item.status === 'uploading'&& <RefreshCw size={16} color={RED_BLOOD} style={{ animation: 'spin 1s linear infinite' }} />}
                   {item.status === 'pending'  && (
                     <button onClick={() => uploadOne(item)} style={{
                       padding: '5px 12px', borderRadius: '6px', border: 'none', cursor: 'pointer',
-                      backgroundColor: `${ORANGE}15`, color: ORANGE,
+                      backgroundColor: `${RED_BLOOD}15`, color: RED_BLOOD,
                       fontSize: '0.75rem', fontWeight: '700',
                     }}>
                       Subir
@@ -279,6 +281,150 @@ export function CargaMasivaView({ onNavigate }: Props) {
             <div style={{ textAlign: 'center', padding: '40px', color: '#9CA3AF' }}>
               <HardDrive size={36} style={{ marginBottom: '12px', opacity: 0.3 }} />
               <p style={{ margin: 0, fontSize: '0.85rem' }}>La cola está vacía. Arrastrá archivos para comenzar.</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ── EQUIPOS TAB ── */}
+      {tab === 'equipos' && (
+        <div style={{ flex: 1, overflowY: 'auto', padding: '28px' }}>
+          <div style={{ marginBottom: '24px', padding: '20px', backgroundColor: '#FFF4F0', borderRadius: '12px', border: '1px solid #8B000040' }}>
+            <h3 style={{ margin: '0 0 12px', fontSize: '0.95rem', fontWeight: '700', color: '#111' }}>📋 Formato de Carga Masiva de Equipos</h3>
+            <p style={{ margin: '0 0 8px', fontSize: '0.8rem', color: '#6B7280' }}>
+              <strong>Columnas requeridas:</strong> nombre, modelo, fabricante, categoria, departamento, descripcion
+            </p>
+            <p style={{ margin: '0', fontSize: '0.75rem', color: '#9CA3AF' }}>
+              Opcionales: sustitutos (IDs separados por coma), especificaciones (JSON), imagen (URL)
+            </p>
+          </div>
+
+          <div
+            onDragOver={e => { e.preventDefault(); setIsDragging(true); }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={onDrop}
+            onClick={() => inputRef.current?.click()}
+            style={{
+              border: `2px dashed ${isDragging ? RED_BLOOD : '#D1D5DB'}`,
+              borderRadius: '16px',
+              backgroundColor: isDragging ? `${RED_BLOOD}08` : '#fff',
+              padding: '48px 24px',
+              textAlign: 'center',
+              cursor: 'pointer',
+              transition: 'all 0.15s',
+              marginBottom: '24px',
+            }}
+          >
+            <div style={{
+              width: '56px', height: '56px', borderRadius: '14px',
+              backgroundColor: isDragging ? `${RED_BLOOD}20` : '#F3F4F6',
+              display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+              marginBottom: '16px',
+            }}>
+              <Upload size={24} color={isDragging ? RED_BLOOD : '#9CA3AF'} />
+            </div>
+            <p style={{ margin: '0 0 6px', fontSize: '1rem', fontWeight: '700', color: '#111' }}>
+              {isDragging ? 'Soltá el archivo CSV/XLSX aquí' : 'Arrastrá archivo CSV/XLSX o hacé clic para seleccionar'}
+            </p>
+            <p style={{ margin: 0, fontSize: '0.8rem', color: '#9CA3AF' }}>
+              CSV o XLSX con datos de equipos · Se procesarán y crearán automáticamente
+            </p>
+            <input ref={inputRef} type="file" accept=".csv,.xlsx,.xls" hidden onChange={e => addFiles(e.target.files)} />
+          </div>
+
+          {queue.length > 0 && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {queue.map(item => (
+                <div key={item.id} style={{
+                  backgroundColor: '#fff', borderRadius: '10px', padding: '12px 14px',
+                  border: `1.5px solid ${item.status === 'done' ? '#86EFAC' : item.status === 'error' ? '#FCA5A5' : item.status === 'uploading' ? `${RED_BLOOD}50` : '#E5E7EB'}`,
+                  display: 'flex', alignItems: 'center', gap: '12px',
+                }}>
+                  <FileSpreadsheet size={18} color="#22C55E" />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <p style={{ margin: 0, fontSize: '0.82rem', fontWeight: '600', color: '#111' }}>{item.file.name}</p>
+                    <p style={{ margin: '2px 0 0', fontSize: '0.7rem', color: '#9CA3AF' }}>
+                      {formatSize(item.file.size)} · {item.status === 'done' ? 'Equipos procesados' : item.status === 'error' ? item.errorMsg : 'Pendiente'}
+                    </p>
+                  </div>
+                  {item.status === 'done' && <CheckCircle size={18} color="#22C55E" />}
+                  {item.status === 'error' && <AlertCircle size={18} color="#EF4444" />}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ── IMAGENES TAB ── */}
+      {tab === 'imagenes' && (
+        <div style={{ flex: 1, overflowY: 'auto', padding: '28px' }}>
+          <div style={{ marginBottom: '24px', padding: '20px', backgroundColor: '#F0F9FF', borderRadius: '12px', border: '1px solid #3B82F640' }}>
+            <h3 style={{ margin: '0 0 12px', fontSize: '0.95rem', fontWeight: '700', color: '#111' }}>🖼️ Carga Masiva de Imágenes de Equipos</h3>
+            <p style={{ margin: '0', fontSize: '0.8rem', color: '#6B7280' }}>
+              Subí múltiples imágenes de equipos. Las imágenes se asociarán automáticamente según el nombre del archivo o podrás asociarlas manualmente.
+            </p>
+          </div>
+
+          <div
+            onDragOver={e => { e.preventDefault(); setIsDragging(true); }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={onDrop}
+            onClick={() => inputRef.current?.click()}
+            style={{
+              border: `2px dashed ${isDragging ? RED_BLOOD : '#D1D5DB'}`,
+              borderRadius: '16px',
+              backgroundColor: isDragging ? `${RED_BLOOD}08` : '#fff',
+              padding: '48px 24px',
+              textAlign: 'center',
+              cursor: 'pointer',
+              transition: 'all 0.15s',
+              marginBottom: '24px',
+            }}
+          >
+            <div style={{
+              width: '56px', height: '56px', borderRadius: '14px',
+              backgroundColor: isDragging ? `${RED_BLOOD}20` : '#F3F4F6',
+              display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+              marginBottom: '16px',
+            }}>
+              <Image size={24} color={isDragging ? RED_BLOOD : '#9CA3AF'} />
+            </div>
+            <p style={{ margin: '0 0 6px', fontSize: '1rem', fontWeight: '700', color: '#111' }}>
+              {isDragging ? 'Soltá las imágenes aquí' : 'Arrastrá imágenes o hacé clic para seleccionar'}
+            </p>
+            <p style={{ margin: 0, fontSize: '0.8rem', color: '#9CA3AF' }}>
+              JPG, PNG, WebP · Múltiples imágenes a la vez · Se optimizarán automáticamente
+            </p>
+            <input ref={inputRef} type="file" multiple accept="image/*" hidden onChange={e => addFiles(e.target.files)} />
+          </div>
+
+          {queue.length > 0 && (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '12px' }}>
+              {queue.map(item => (
+                <div key={item.id} style={{
+                  backgroundColor: '#fff', borderRadius: '10px', padding: '8px',
+                  border: `1.5px solid ${item.status === 'done' ? '#86EFAC' : item.status === 'error' ? '#FCA5A5' : item.status === 'uploading' ? `${RED_BLOOD}50` : '#E5E7EB'}`,
+                  position: 'relative',
+                }}>
+                  {item.file.type.startsWith('image/') && (
+                    <img
+                      src={URL.createObjectURL(item.file)}
+                      alt={item.file.name}
+                      style={{ width: '100%', height: '150px', objectFit: 'cover', borderRadius: '6px', marginBottom: '8px' }}
+                    />
+                  )}
+                  <p style={{ margin: '0 0 4px', fontSize: '0.75rem', fontWeight: '600', color: '#111', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {item.file.name}
+                  </p>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <span style={{ fontSize: '0.65rem', color: '#9CA3AF' }}>{formatSize(item.file.size)}</span>
+                    {item.status === 'done' && <CheckCircle size={14} color="#22C55E" />}
+                    {item.status === 'error' && <AlertCircle size={14} color="#EF4444" />}
+                    {item.status === 'uploading' && <RefreshCw size={14} color={RED_BLOOD} style={{ animation: 'spin 1s linear infinite' }} />}
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>

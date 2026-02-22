@@ -1,11 +1,11 @@
 /**
  * OrangeHeader — Header estándar de módulo
- * v3.0 — Estilo blanco con badge naranja gradiente
+ * v3.0 — Estilo blanco con badge rojo sangre gradiente
  * Compatible hacia atrás: misma API, cero cambios en las vistas.
  */
 import React from 'react';
 
-const ORANGE = '#FF6835';
+const RED_BLOOD = '#8B0000'; // Rojo sangre
 
 export interface HeaderAction {
   label: React.ReactNode;
@@ -39,13 +39,13 @@ export function OrangeHeader({ title, subtitle, actions, rightSlot, icon: Icon }
       {/* ── Izquierda: badge + título ── */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
 
-        {/* Badge naranja */}
+        {/* Badge rojo sangre */}
         <div
           style={{
             width: '38px',
             height: '38px',
             borderRadius: '10px',
-            background: `linear-gradient(135deg, ${ORANGE} 0%, #ff8c42 100%)`,
+            background: `linear-gradient(135deg, ${RED_BLOOD} 0%, #A52A2A 100%)`,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -105,7 +105,7 @@ export function OrangeHeader({ title, subtitle, actions, rightSlot, icon: Icon }
               padding: '8px 18px',
               borderRadius: '8px',
               border: action.primary ? 'none' : '1.5px solid #DEE2E6',
-              backgroundColor: action.primary ? ORANGE : '#F8F9FA',
+              backgroundColor: action.primary ? RED_BLOOD : '#F8F9FA',
               color: action.primary ? '#FFFFFF' : '#495057',
               fontSize: '0.82rem',
               fontWeight: action.primary ? '700' : '600',
@@ -115,12 +115,12 @@ export function OrangeHeader({ title, subtitle, actions, rightSlot, icon: Icon }
             }}
             onMouseEnter={e => {
               const el = e.currentTarget as HTMLButtonElement;
-              el.style.backgroundColor = action.primary ? '#e04e20' : '#E9ECEF';
+              el.style.backgroundColor = action.primary ? '#6B0000' : '#E9ECEF';
               if (!action.primary) el.style.borderColor = '#ADB5BD';
             }}
             onMouseLeave={e => {
               const el = e.currentTarget as HTMLButtonElement;
-              el.style.backgroundColor = action.primary ? ORANGE : '#F8F9FA';
+              el.style.backgroundColor = action.primary ? RED_BLOOD : '#F8F9FA';
               if (!action.primary) el.style.borderColor = '#DEE2E6';
             }}
           >

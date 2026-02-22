@@ -173,16 +173,18 @@ function PrintCanvas({ paper, orient, colorMode, activeJob, copies, quality }: {
           </div>
 
           {/* Page */}
-          <div style={{
-            width: pageW, minHeight: pageH,
-            backgroundColor: '#fff',
-            borderRadius: 2,
-            boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
-            filter: colorMode === 'bw' ? 'grayscale(100%)' : 'none',
-            position: 'relative',
-            overflow: 'hidden',
-            padding: '48px 40px',
-          }}>
+          <div 
+            id="print-content"
+            style={{
+              width: pageW, minHeight: pageH,
+              backgroundColor: '#fff',
+              borderRadius: 2,
+              boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
+              filter: colorMode === 'bw' ? 'grayscale(100%)' : 'none',
+              position: 'relative',
+              overflow: 'hidden',
+              padding: '48px 40px',
+            }}>
             {/* Top bar */}
             <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 5, backgroundColor: '#EC4899' }} />
 
@@ -320,25 +322,53 @@ export function ImpresionWorkspace({ onNavigate }: Props) {
   const activeJob = jobs.find(j => j.id === activeJobId) ?? null;
 
   return (
-    <WorkspaceShell
-      toolId="impresion"
-      onNavigate={onNavigate}
-      leftPanel={
-        <LeftPanel
-          paper={paper} setPaper={setPaper} orient={orient} setOrient={setOrient}
-          colorMode={colorMode} setColorMode={setColorMode} quality={quality} setQuality={setQuality}
-          copies={copies} setCopies={setCopies} pageRange={pageRange} setPageRange={setPageRange}
-          jobs={jobs} setJobs={setJobs} activeJobId={activeJobId} setActiveJobId={setActiveJobId}
-        />
-      }
-      canvas={<PrintCanvas paper={paper} orient={orient} colorMode={colorMode} activeJob={activeJob} copies={copies} quality={quality} />}
-      properties={<PropertiesPanel paper={paper} orient={orient} colorMode={colorMode} quality={quality} copies={copies} activeJob={activeJob} onPrint={() => window.print()} />}
-      actions={
-        <button onClick={() => window.print()}
-          style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 12px', borderRadius: 6, border: 'none', backgroundColor: '#EC4899', color: '#fff', cursor: 'pointer', fontSize: '0.74rem', fontWeight: '700' }}>
-          <Printer size={12} /> Imprimir
-        </button>
-      }
-    />
+    <>
+      <WorkspaceShell
+        toolId="impresion"
+        onNavigate={onNavigate}
+        leftPanel={
+          <LeftPanel
+            paper={paper} setPaper={setPaper} orient={orient} setOrient={setOrient}
+            colorMode={colorMode} setColorMode={setColorMode} quality={quality} setQuality={setQuality}
+            copies={copies} setCopies={setCopies} pageRange={pageRange} setPageRange={setPageRange}
+            jobs={jobs} setJobs={setJobs} activeJobId={activeJobId} setActiveJobId={setActiveJobId}
+          />
+        }
+        canvas={<PrintCanvas paper={paper} orient={orient} colorMode={colorMode} activeJob={activeJob} copies={copies} quality={quality} />}
+        properties={<PropertiesPanel paper={paper} orient={orient} colorMode={colorMode} quality={quality} copies={copies} activeJob={activeJob} onPrint={() => window.print()} />}
+        actions={
+          <button onClick={() => window.print()}
+            style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 12px', borderRadius: 6, border: 'none', backgroundColor: '#EC4899', color: '#fff', cursor: 'pointer', fontSize: '0.74rem', fontWeight: '700' }}>
+            <Printer size={12} /> Imprimir
+          </button>
+        }
+      />
+      <style>{`
+        @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+        @media print {
+          body * {
+            visibility: hidden;
+          }
+          #print-content, #print-content * {
+            visibility: visible;
+          }
+          #print-content {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            box-shadow: none;
+            border-radius: 0;
+            padding: 20mm;
+            margin: 0;
+            page-break-after: always;
+          }
+          @page {
+            margin: 0;
+          }
+        }
+      `}</style>
+    </>
   );
 }

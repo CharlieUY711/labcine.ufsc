@@ -10,7 +10,7 @@ import { FolderTree } from 'lucide-react';
 
 interface Props { onNavigate: (section: MainSection) => void; }
 
-const ORANGE = '#FF6835';
+const RED_BLOOD = '#8B0000';
 
 type ViewMode = 'admin' | 'operador';
 
@@ -28,31 +28,39 @@ interface Dept {
 }
 
 const INITIAL_DEPARTMENTS: Dept[] = [
-  { id: '1',  emoji: '🍕', name: 'Alimentos y Bebidas',                categories: 10, visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
-  { id: '2',  emoji: '🧴', name: 'Higiene y Cuidado Personal',         categories: 10, visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
-  { id: '3',  emoji: '💻', name: 'Tecnología',                         categories: 8,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
-  { id: '4',  emoji: '👜', name: 'Moda y Accesorios',                  categories: 9,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
-  { id: '5',  emoji: '🏠', name: 'Hogar y Decoración',                 categories: 8,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
-  { id: '6',  emoji: '🔧', name: 'Herramientas y Mejoras',             categories: 8,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
-  { id: '7',  emoji: '📺', name: 'Electrodomésticos',                  categories: 6,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
-  { id: '8',  emoji: '👗', name: 'Indumentaria',                       categories: 7,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
-  { id: '9',  emoji: '👶', name: 'Bebés y Niños',                      categories: 8,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
-  { id: '10', emoji: '⚽', name: 'Deportes y Fitness',                 categories: 8,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
-  { id: '11', emoji: '🚗', name: 'Automotriz',                         categories: 6,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
-  { id: '12', emoji: '📚', name: 'Oficina y Librería',                 categories: 6,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
-  { id: '13', emoji: '🐾', name: 'Mascotas',                           categories: 6,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
-  { id: '14', emoji: '🎮', name: 'Juguetería',                         categories: 7,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
-  { id: '15', emoji: '💊', name: 'Salud y Bienestar',                  categories: 6,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
-  { id: '16', emoji: '🧹', name: 'Limpieza del Hogar',                 categories: 6,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
-  { id: '17', emoji: '🎸', name: 'Música e Instrumentos',              categories: 6,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
-  { id: '18', emoji: '🎬', name: 'Películas, Series y Entretenimiento',categories: 6,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
-  { id: '19', emoji: '🔞', name: 'Contenido Adulto',                   categories: 8,  visible: true,  currency: true, scope: 'Local', age: '+18',   mlSync: false, adult: true },
+  { id: '1',  emoji: '📹', name: 'Cámaras de Video',                  categories: 8,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
+  { id: '2',  emoji: '📷', name: 'Cámaras Fotográficas',              categories: 6,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
+  { id: '3',  emoji: '🎤', name: 'Audio y Microfonía',                categories: 10, visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
+  { id: '4',  emoji: '🎧', name: 'Monitoreo de Audio',                categories: 5,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
+  { id: '5',  emoji: '💡', name: 'Iluminación',                       categories: 8,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
+  { id: '6',  emoji: '📺', name: 'Monitores y Pantallas',             categories: 6,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
+  { id: '7',  emoji: '🎬', name: 'Estabilización y Movimiento',       categories: 5,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
+  { id: '8',  emoji: '🔧', name: 'Soporte y Trípodes',                categories: 7,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
+  { id: '9',  emoji: '💾', name: 'Grabación y Almacenamiento',        categories: 6,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
+  { id: '10', emoji: '🔌', name: 'Cables y Conectores',               categories: 8,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
+  { id: '11', emoji: '📡', name: 'Transmisión y Streaming',           categories: 5,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
+  { id: '12', emoji: '🎛️', name: 'Consolas y Mezcladoras',            categories: 4,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
+  { id: '13', emoji: '🔋', name: 'Baterías y Alimentación',           categories: 6,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
+  { id: '14', emoji: '🎒', name: 'Transporte y Estuches',             categories: 5,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
+  { id: '15', emoji: '🛠️', name: 'Herramientas y Accesorios',         categories: 7,  visible: true,  currency: true, scope: 'Local', age: 'Todas', mlSync: false },
 ];
 
 const SUBCATS: Record<string, string[]> = {
-  '1': ['Frutas y Verduras', 'Carnes y Pescados', 'Lácteos', 'Bebidas', 'Panadería', 'Enlatados', 'Snacks', 'Condimentos', 'Congelados', 'Orgánicos'],
-  '3': ['Smartphones', 'Laptops y PCs', 'Tablets', 'Accesorios Tech', 'Audio', 'Cámaras', 'Gaming', 'Smart Home'],
-  '4': ['Bolsos y Carteras', 'Bijouterie', 'Relojes', 'Cinturones', 'Sombreros', 'Bufandas', 'Gafas', 'Wallets', 'Joyería Fina'],
+  '1': ['Cámaras Cine', 'Cámaras 4K', 'Cámaras HD', 'Cámaras DSLR', 'Cámaras Mirrorless', 'Accesorios Cámara', 'Lentes', 'Filtros'],
+  '2': ['Cámaras Full Frame', 'Cámaras APS-C', 'Cámaras Compactas', 'Cámaras Medio Formato', 'Cámaras Analógicas', 'Accesorios Fotografía'],
+  '3': ['Micrófonos Condensadores', 'Micrófonos Dinámicos', 'Micrófonos Lavalier', 'Micrófonos Shotgun', 'Grabadoras', 'Interfaces de Audio'],
+  '4': ['Auriculares', 'Monitores de Estudio', 'Altavoces', 'Amplificadores', 'Preamplificadores', 'Procesadores de Audio'],
+  '5': ['Luces LED', 'Luces HMI', 'Luces Fluorescentes', 'Focos', 'Softboxes', 'Reflectores', 'Gobos', 'Barras de LED'],
+  '6': ['Monitores de Campo', 'Monitores de Estudio', 'Pantallas de Retransmisión', 'Monitores de Color', 'Pantallas Táctiles'],
+  '7': ['Gimbals', 'Steadicams', 'Sliders', 'Dollies', 'Grúas', 'Accesorios de Movimiento'],
+  '8': ['Trípodes', 'Monopods', 'Brazos', 'Soportes', 'Platos', 'Cabezas', 'Rieles'],
+  '9': ['Grabadoras', 'Tarjetas de Memoria', 'Discos Duros', 'SSD', 'Unidades RAID', 'Lectores'],
+  '10': ['Cables HDMI', 'Cables SDI', 'Cables XLR', 'Cables USB', 'Adaptadores', 'Extensores', 'Convertidores'],
+  '11': ['Encoders', 'Decoders', 'Switchers', 'Routers', 'Antenas', 'Receptores', 'Transmisores'],
+  '12': ['Consolas de Audio', 'Mezcladoras', 'Interfaces', 'Procesadores', 'Efectos'],
+  '13': ['Baterías', 'Cargadores', 'Fuentes de Alimentación', 'Inversores', 'Generadores', 'UPS'],
+  '14': ['Estuches Rígidos', 'Mochilas', 'Maletas', 'Fundas', 'Organizadores', 'Carros'],
+  '15': ['Herramientas', 'Multímetros', 'Medidores', 'Limpiadores', 'Lubricantes', 'Repuestos'],
 };
 
 /* ─── Shared table row ─── */
@@ -117,7 +125,7 @@ function DeptRow({ dept, index, isExpanded, viewMode, onToggleExpand, onToggleFi
                 type="checkbox"
                 checked={dept.visible}
                 onChange={e => onToggleField(dept.id, 'visible', e.target.checked)}
-                style={{ accentColor: ORANGE }}
+                style={{ accentColor: RED_BLOOD }}
               />
               Visible
             </label>
@@ -185,13 +193,13 @@ function DeptRow({ dept, index, isExpanded, viewMode, onToggleExpand, onToggleFi
               <span
                 key={j}
                 style={{ padding: '4px 10px', backgroundColor: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: '20px', fontSize: '0.75rem', color: '#374151', cursor: 'pointer', transition: 'border-color 0.1s' }}
-                onMouseEnter={e => (e.currentTarget.style.borderColor = ORANGE)}
+                onMouseEnter={e => (e.currentTarget.style.borderColor = RED_BLOOD)}
                 onMouseLeave={e => (e.currentTarget.style.borderColor = '#E5E7EB')}
               >
                 {sub}
               </span>
             ))}
-            <button style={{ padding: '4px 10px', border: `1px dashed ${ORANGE}`, borderRadius: '20px', fontSize: '0.75rem', color: ORANGE, backgroundColor: 'transparent', cursor: 'pointer', fontWeight: '600' }}>
+            <button style={{ padding: '4px 10px', border: `1px dashed ${RED_BLOOD}`, borderRadius: '20px', fontSize: '0.75rem', color: RED_BLOOD, backgroundColor: 'transparent', cursor: 'pointer', fontWeight: '600' }}>
               + Agregar
             </button>
           </div>
@@ -253,10 +261,10 @@ export function DepartamentosView({ onNavigate }: Props) {
               gap: '8px',
               padding: '14px 20px',
               border: 'none',
-              borderBottom: viewMode === tab.key ? `3px solid ${ORANGE}` : '3px solid transparent',
+              borderBottom: viewMode === tab.key ? `3px solid ${RED_BLOOD}` : '3px solid transparent',
               backgroundColor: 'transparent',
               cursor: 'pointer',
-              color: viewMode === tab.key ? ORANGE : '#6B7280',
+              color: viewMode === tab.key ? RED_BLOOD : '#6B7280',
               fontWeight: viewMode === tab.key ? '700' : '500',
               fontSize: '0.85rem',
               transition: 'all 0.15s',
@@ -270,7 +278,7 @@ export function DepartamentosView({ onNavigate }: Props) {
               padding: '2px 8px',
               borderRadius: '20px',
               backgroundColor: viewMode === tab.key ? '#FFF4EC' : '#F3F4F6',
-              color: viewMode === tab.key ? ORANGE : '#9CA3AF',
+              color: viewMode === tab.key ? RED_BLOOD : '#9CA3AF',
               fontSize: '0.68rem',
               fontWeight: '600',
             }}>
@@ -332,7 +340,7 @@ export function DepartamentosView({ onNavigate }: Props) {
           {/* Stats row */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '12px', marginBottom: '20px' }}>
             {[
-              { value: depts.length, label: 'Departamentos', color: ORANGE },
+              { value: depts.length, label: 'Departamentos', color: RED_BLOOD },
               { value: totalCats,    label: 'Categorías',     color: '#3B82F6' },
               { value: 36,           label: 'Subcategorías',  color: '#10B981' },
               { value: 0,            label: '⭕ Sync ML',     color: '#6B7280' },
@@ -358,7 +366,7 @@ export function DepartamentosView({ onNavigate }: Props) {
             </div>
             <div style={{ flex: 1 }} />
             {isAdmin && (
-              <button style={{ padding: '9px 16px', backgroundColor: ORANGE, color: '#FFF', border: 'none', borderRadius: '8px', fontWeight: '700', fontSize: '0.82rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <button style={{ padding: '9px 16px', backgroundColor: RED_BLOOD, color: '#FFF', border: 'none', borderRadius: '8px', fontWeight: '700', fontSize: '0.82rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <Zap size={14} /> Inicializar ({depts.length})
               </button>
             )}
@@ -401,7 +409,7 @@ export function DepartamentosView({ onNavigate }: Props) {
 
           {/* Add department — admin only */}
           {isAdmin && (
-            <button style={{ marginTop: '14px', padding: '12px 20px', border: `2px dashed ${ORANGE}`, borderRadius: '10px', backgroundColor: '#FFF4EC', color: ORANGE, fontWeight: '700', cursor: 'pointer', fontSize: '0.875rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <button style={{ marginTop: '14px', padding: '12px 20px', border: `2px dashed ${RED_BLOOD}`, borderRadius: '10px', backgroundColor: '#FFF4EC', color: RED_BLOOD, fontWeight: '700', cursor: 'pointer', fontSize: '0.875rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
               🏬 + Nuevo Departamento
             </button>
           )}

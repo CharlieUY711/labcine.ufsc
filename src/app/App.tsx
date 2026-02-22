@@ -4,7 +4,12 @@
    ===================================================== */
 import { RouterProvider } from 'react-router';
 import { router } from './routes';
+import { I18nProvider } from './utils/i18n/context';
 
 export default function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <I18nProvider>
+      <RouterProvider router={router} />
+    </I18nProvider>
+  );
 }
