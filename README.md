@@ -23,7 +23,7 @@
 
   ```env
   SUPABASE_URL=https://nqjakgvxixovohzbxitn.supabase.co
-  SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5xamFrZ3Z4aXhvdm9oemJ4aXRuIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3MTcwMDAxMywiZXhwIjoyMDg3Mjc2MDEzfQ.ZwkUBvSbU4zNoiuvGwmSBCPO0aSjJ1mbohi7m7cEmvk
+  SUPABASE_SERVICE_ROLE_KEY=<SUPABASE_SERVICE_ROLE_KEY>
   ```
 
   **Dónde configurar estas variables:**
